@@ -1,0 +1,422 @@
+---
+// Halaman generator invoice untuk satu bahasa. Teks dari Keystatic (src/content/invoice.yaml).
+// PDF dibuat lewat jendela print browser (tanpa library). Kursor native, seperti halaman tool lain.
+import Base from "../layouts/Base.astro";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import Section from "./Section.astro";
+import Button from "./Button.astro";
+import { CURRENCIES } from "../lib/invoice";
+import { getSite, localPath, reader, type Lang } from "../lib/site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { home, nav, contact, languages } = await getSite(lang, "/tools/invoice");
+const t = await reader.singletons.invoice.readOrThrow();
+
+// Bahasa invoice bisa berbeda dari bahasa halaman, jadi label lembar dikirim dalam dua bahasa
+const sheetKeys = ["sheetTitle", "from", "billTo", "number", "date", "due", "description", "qty", "price", "amount", "subtotal", "discount", "tax", "total", "payment", "notes"] as const;
+const sheetText = (l: Lang) => Object.fromEntries(sheetKeys.map((k) => [k, t[k][l]]));
+
+const field = "w-full min-w-0 rounded-card border border-stone bg-ink text-paper px-4";
+const line = `${field} h-10`;
+const area = `${field} py-3 resize-y`;
+const stack = "flex flex-col gap-2 min-w-0";
+const group = "flex flex-col gap-4 border-t border-line pt-6 min-w-0";
+const pair = "grid grid-cols-2 gap-4 items-end";
+const legend = "font-title text-h3 float-left w-full"; // float: legend ikut tata letak flex
+const textButton = "label text-paper underline underline-offset-4 cursor-pointer hover:text-signal min-h-6";
+---
+<Base title={t.seoTitle[lang]} description={t.intro[lang]} lang={lang}>
+  <Header nav={nav} languages={languages} home={localPath("/", lang)} />
+
+  <main>
+    <Section label={home.tools.label[lang]} labelAs="p">
+      <Fragment slot="aside">
+        <h1 class="font-title text-h1 mt-6">{t.title[lang]}</h1>
+        <p class="mt-4 text-stone max-w-sm">{t.intro[lang]}</p>
+      </Fragment>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-12 xl:gap-8 items-start">
+        <form
+          data-invoice
+          data-labels={JSON.stringify({ en: sheetText("en"), id: sheetText("id") })}
+          data-image-error={t.imageError[lang]}
+          data-confirm-new={t.confirmNew[lang]}
+          data-confirm-clear={t.confirmClear[lang]}
+          data-cleared={t.cleared[lang]}
+          autocomplete="off"
+          class="xl:col-span-5 flex flex-col gap-8 min-w-0"
+        >
+          <fieldset class="flex flex-col gap-4 min-w-0">
+            <legend class={legend}>{t.yourDetails[lang]}</legend>
+            <label class={stack}><span class="label">{t.name[lang]}</span><input type="text" name="fromName" class={line} /></label>
+            <label class={stack}><span class="label">{t.details[lang]}</span><textarea name="fromText" rows="3" class={area}></textarea></label>
+            <label class={stack}><span class="label">{t.logo[lang]}</span><input type="file" name="logo" accept="image/*" class={`${field} py-3 file:mr-4`} /></label>
+            <button type="button" data-action="logo" hidden class={`${textButton} self-start`}>{t.removeLogo[lang]}</button>
+          </fieldset>
+
+          <fieldset class={group}>
+            <legend class={legend}>{t.client[lang]}</legend>
+            <label class={stack}><span class="label">{t.name[lang]}</span><input type="text" name="toName" class={line} /></label>
+            <label class={stack}><span class="label">{t.details[lang]}</span><textarea name="toText" rows="3" class={area}></textarea></label>
+          </fieldset>
+
+          <fieldset class={group}>
+            <legend class={legend}>{t.sheetTitle[lang]}</legend>
+            <label class={stack}><span class="label">{t.number[lang]}</span><input type="text" name="number" class={line} /></label>
+            <div class={pair}>
+              <label class={stack}><span class="label">{t.date[lang]}</span><input type="date" name="date" class={`${line} scheme-dark`} /></label>
+              <label class={stack}><span class="label">{t.due[lang]}</span><input type="date" name="due" class={`${line} scheme-dark`} /></label>
+            </div>
+            <div class={pair}>
+              <label class={stack}>
+                <span class="label">{t.currency[lang]}</span>
+                <select name="currency" class={line}>{Object.keys(CURRENCIES).map((c) => <option selected={c === (lang === "id" ? "IDR" : "USD")}>{c}</option>)}</select>
+              </label>
+              <label class={stack}>
+                <span class="label">{t.language[lang]}</span>
+                <select name="language" class={line}>
+                  <option value="en" selected={lang === "en"}>English</option>
+                  <option value="id" selected={lang === "id"}>Indonesia</option>
+                </select>
+              </label>
+            </div>
+            <label class={stack}><span class="label">{t.accent[lang]}</span><input type="color" name="accent" class="w-full h-10 bg-transparent" /></label>
+          </fieldset>
+
+          <fieldset class={group}>
+            <legend class={legend}>{t.items[lang]}</legend>
+            <ul data-items class="flex flex-col gap-6"></ul>
+            <template data-item>
+              <li class="flex flex-col gap-4 border-b border-line pb-6">
+                <label class={stack}><span class="label">{t.description[lang]}</span><input type="text" data-key="text" class={line} /></label>
+                <div class="grid grid-cols-3 gap-4">
+                  <label class={stack}><span class="label">{t.qty[lang]}</span><input type="text" inputmode="decimal" data-key="qty" data-number class={line} /></label>
+                  <label class={`${stack} col-span-2`}><span class="label">{t.price[lang]}</span><input type="text" inputmode="decimal" data-key="price" data-number="money" class={line} /></label>
+                </div>
+                <button type="button" data-action="remove" class={`${textButton} self-start`}>{t.remove[lang]}</button>
+              </li>
+            </template>
+            <Button data-action="add" variant="secondary" class="self-start">{t.addItem[lang]}</Button>
+          </fieldset>
+
+          <fieldset class={group}>
+            <legend class={legend}>{t.discountTax[lang]}</legend>
+            <div class={pair}>
+              <label class={stack}><span class="label">{t.discount[lang]}</span><input type="text" inputmode="decimal" name="discount" data-number class={line} /></label>
+              <label class={stack}>
+                <span class="label">{t.discountType[lang]}</span>
+                <select name="discountType" class={line}>
+                  <option value="percent">%</option>
+                  <option value="amount">{t.amount[lang]}</option>
+                </select>
+              </label>
+            </div>
+            <div class={pair}>
+              <label class={stack}><span class="label">{t.taxName[lang]}</span><input type="text" name="taxName" class={line} /></label>
+              <label class={stack}><span class="label">{t.taxRate[lang]}</span><input type="text" inputmode="decimal" name="taxRate" data-number class={line} /></label>
+            </div>
+          </fieldset>
+
+          <fieldset class={group}>
+            <legend class={legend}>{t.paymentNotes[lang]}</legend>
+            <label class={stack}><span class="label">{t.payment[lang]}</span><textarea name="payment" rows="3" class={area}></textarea></label>
+            <label class={stack}><span class="label">{t.notes[lang]}</span><textarea name="notes" rows="3" class={area}></textarea></label>
+          </fieldset>
+
+          <div class="flex flex-col gap-4 items-start border-t border-line pt-6">
+            <p class="text-small text-stone">{t.saved[lang]}</p>
+            <button type="button" data-action="clear" class={textButton}>{t.clear[lang]}</button>
+          </div>
+        </form>
+
+        <div class="xl:col-span-7 xl:sticky xl:top-8 flex flex-col gap-4 min-w-0">
+          <div class="flex flex-wrap items-center gap-4">
+            <Button data-action="print">{t.download[lang]}</Button>
+            <Button data-action="new" variant="secondary">{t.newInvoice[lang]}</Button>
+          </div>
+          <p class="text-small text-stone">{t.hint[lang]}</p>
+
+          <div class="sheet-frame">
+            <article data-sheet class="sheet" aria-label={t.preview[lang]}>
+              <header class="sheet-head">
+                <h2 data-l="sheetTitle" class="sheet-title"></h2>
+                <img data-logo hidden alt="" class="sheet-logo" />
+              </header>
+              <div class="sheet-meta">
+                <section>
+                  <h3 data-l="from"></h3>
+                  <p data-v="fromName" data-placeholder={t.yourDetails[lang]} class="sheet-name"></p>
+                  <p data-v="fromText"></p>
+                </section>
+                <section>
+                  <h3 data-l="billTo"></h3>
+                  <p data-v="toName" data-placeholder={t.client[lang]} class="sheet-name"></p>
+                  <p data-v="toText"></p>
+                </section>
+                <dl>
+                  <div><dt data-l="number"></dt><dd data-v="number"></dd></div>
+                  <div><dt data-l="date"></dt><dd data-v="date"></dd></div>
+                  <div><dt data-l="due"></dt><dd data-v="due"></dd></div>
+                </dl>
+              </div>
+              <table class="sheet-items">
+                <thead><tr><th data-l="description" scope="col"></th><th data-l="qty" scope="col"></th><th data-l="price" scope="col"></th><th data-l="amount" scope="col"></th></tr></thead>
+                <tbody data-lines></tbody>
+              </table>
+              <dl class="sheet-totals">
+                <div data-row="subtotal"><dt data-l="subtotal"></dt><dd data-v="subtotal"></dd></div>
+                <div data-row="discount"><dt data-v="discountLabel"></dt><dd data-v="discount"></dd></div>
+                <div data-row="tax"><dt data-v="taxLabel"></dt><dd data-v="tax"></dd></div>
+                <div class="sheet-total"><dt data-l="total"></dt><dd data-v="total"></dd></div>
+              </dl>
+              <div class="sheet-foot">
+                <section><h3 data-l="payment"></h3><p data-v="payment"></p></section>
+                <section><h3 data-l="notes"></h3><p data-v="notes"></p></section>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <p data-status role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-max max-w-full rounded-card border border-stone bg-ink px-4 py-3 text-small text-paper empty:hidden"></p>
+    </Section>
+  </main>
+
+  <Footer email={contact.email} phone={contact.phone} whatsapp={contact.whatsapp} social={contact.social} backToTop={home.footer.backToTop[lang]} />
+</Base>
+
+<style is:global>
+  /* Lembar A4. Semua ukuran dalam em (1em = 3.3mm di kertas), jadi pratinjau = versi kecil dari PDF. */
+  .sheet-frame { container-type: inline-size; }
+  .sheet {
+    --accent: var(--color-ink);
+    --soft: color-mix(in srgb, var(--color-ink) 68%, white);
+    --rule: color-mix(in srgb, var(--color-ink) 18%, white);
+    font-size: calc(100cqw * 3.3 / 210); line-height: 1.5;
+    min-height: calc(100cqw * 297 / 210); padding: 5em;
+    background: white; color: var(--color-ink); border-radius: var(--radius-card);
+    overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  }
+  .sheet [hidden] { display: none; }
+  .sheet p { white-space: pre-line; }
+  .sheet h3, .sheet dt, .sheet th { font-weight: 500; font-size: 0.85em; color: var(--soft); }
+  .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2em; min-height: 5.5em; }
+  .sheet-title { font-family: var(--font-heading); font-weight: 700; font-stretch: 85%; font-size: 4.5em; line-height: 1; color: var(--accent); }
+  .sheet-logo { max-width: 16em; max-height: 5.5em; object-fit: contain; }
+  .sheet-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2em; margin-top: 3em; padding-top: 1.5em; border-top: 0.25em solid var(--accent); }
+  .sheet-name { font-weight: 600; }
+  .sheet-name:empty::before { content: attr(data-placeholder); color: var(--soft); font-weight: 400; }
+  .sheet-meta dl { display: grid; gap: 0.75em; align-content: start; }
+  .sheet-items { width: 100%; margin-top: 4em; border-collapse: collapse; table-layout: fixed; }
+  .sheet-items th { text-align: left; padding: 0 0 0.75em; border-bottom: 0.1em solid var(--color-ink); }
+  .sheet-items td { padding: 0.9em 0; vertical-align: top; border-bottom: 0.1em solid var(--rule); }
+  .sheet-items :is(th, td):nth-child(n + 2) { text-align: right; padding-left: 1em; }
+  .sheet-items th:nth-child(2) { width: 12%; }
+  .sheet-items th:nth-child(n + 3) { width: 23%; }
+  .sheet-items tr, .sheet-totals, .sheet-foot section { break-inside: avoid; }
+  .sheet-totals { width: 50%; margin: 1.5em 0 0 auto; }
+  .sheet-totals div { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; padding: 0.3em 0; }
+  .sheet-totals dd { text-align: right; }
+  .sheet-totals .sheet-total { margin-top: 0.75em; padding-top: 0.9em; border-top: 0.25em solid var(--accent); }
+  .sheet-total dt { font-size: 1em; color: inherit; }
+  .sheet-total dd { font-family: var(--font-heading); font-weight: 700; font-stretch: 85%; font-size: 1.8em; line-height: 1.2; }
+  .sheet-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2em; margin-top: 4em; }
+
+  /* Print: hanya lembar invoice. Margin 0 menghilangkan tanggal & URL dari browser; jarak tepi dari padding lembar. */
+  @page { size: A4; margin: 0; }
+  @media print {
+    html, body { background: none; }
+    body *:not(:has([data-sheet]), [data-sheet], [data-sheet] *) { display: none !important; }
+    body :has([data-sheet]) { display: block; position: static; max-width: none; margin: 0; padding: 0; border: 0; container-type: normal; }
+    .sheet {
+      font-size: 3.3mm; min-height: 0; border-radius: 0;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .sheet-name:empty::before { content: none; }
+  }
+</style>
+
+<script>
+  import { CURRENCIES, money, nextNumber, parse, plain, round, totals, type Currency, type Item } from "../lib/invoice";
+
+  const form = document.querySelector<HTMLFormElement>("[data-invoice]")!;
+  const sheet = document.querySelector<HTMLElement>("[data-sheet]")!;
+  const status = document.querySelector<HTMLElement>("[data-status]")!;
+  const list = form.querySelector<HTMLElement>("[data-items]")!;
+  const template = form.querySelector<HTMLTemplateElement>("[data-item]")!;
+  const logoImage = sheet.querySelector<HTMLImageElement>("[data-logo]")!;
+  const labels: Record<string, Record<string, string>> = JSON.parse(form.dataset.labels!);
+  const ink = getComputedStyle(document.documentElement).getPropertyValue("--color-ink").trim();
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const value = (name: string) => input(name).value;
+  const currency = () => value("currency") as Currency;
+
+  // Detail usaha disimpan untuk kunjungan berikutnya; sisanya hanya selama tab ini terbuka
+  const DETAILS = ["fromName", "fromText", "payment", "currency", "language", "accent", "taxName", "taxRate"];
+  const DRAFT = ["toName", "toText", "number", "date", "due", "discount", "discountType", "notes"];
+  type Saved = { fields?: Record<string, string>; items?: Item[]; logo?: string; lastNumber?: string };
+  const store = (area: "localStorage" | "sessionStorage", key: string) => ({
+    get(): Saved { try { return JSON.parse(window[area].getItem(key) ?? "{}"); } catch { return {}; } },
+    set(data: Saved) { try { window[area].setItem(key, JSON.stringify(data)); } catch {} },
+    clear() { try { window[area].removeItem(key); } catch {} },
+  });
+  const details = store("localStorage", "invoice-details"), draft = store("sessionStorage", "invoice-draft");
+  let logo = "", lastNumber = "", statusTimer = 0;
+
+  const say = (text: string) => {
+    status.textContent = text;
+    clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => { status.textContent = ""; }, 4000);
+  };
+  const pick = (names: string[]) => Object.fromEntries(names.map((n) => [n, value(n)]));
+  const fill = (names: string[], from: Record<string, string> = {}) => names.forEach((n) => { if (typeof from[n] === "string") input(n).value = from[n]; });
+  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const longDate = (iso: string) =>
+    iso && new Intl.DateTimeFormat(value("language") === "id" ? "id-ID" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
+
+  const addItem = (item: Item = { text: "", qty: "1", price: "" }) => {
+    const row = (template.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+    row.querySelectorAll<HTMLInputElement>("[data-key]").forEach((i) => { i.value = item[i.dataset.key as keyof Item] ?? ""; });
+    list.append(row);
+    return row;
+  };
+  const readItems = () =>
+    [...list.children].map((row) => Object.fromEntries([...row.querySelectorAll<HTMLInputElement>("[data-key]")].map((i) => [i.dataset.key, i.value])) as unknown as Item);
+
+  const show = (name: string, text: string) => { sheet.querySelector(`[data-v="${name}"]`)!.textContent = text; };
+  const render = () => {
+    const l = labels[value("language")], c = currency();
+    const sum = totals({ items: readItems(), currency: c, discount: value("discount"), discountType: value("discountType"), taxRate: value("taxRate") });
+
+    sheet.lang = value("language");
+    sheet.style.setProperty("--accent", value("accent"));
+    sheet.querySelectorAll<HTMLElement>("[data-l]").forEach((el) => { el.textContent = l[el.dataset.l!]; });
+    for (const n of ["fromName", "fromText", "toName", "toText", "number", "payment", "notes"]) show(n, value(n).trim());
+    for (const n of ["date", "due"]) show(n, longDate(value(n)));
+
+    sheet.querySelector("[data-lines]")!.replaceChildren(
+      ...sum.lines.filter((i) => i.text || i.price).map((i) => {
+        const tr = document.createElement("tr");
+        tr.append(...[i.text, plain(i.qty, c), money(i.price, c), money(i.amount, c)].map((text) => Object.assign(document.createElement("td"), { textContent: text })));
+        return tr;
+      }),
+    );
+    show("subtotal", money(sum.subtotal, c));
+    show("discountLabel", l.discount + (sum.discountRate ? ` (${plain(sum.discountRate, c)}%)` : ""));
+    show("discount", money(-sum.discount, c));
+    show("taxLabel", `${value("taxName").trim() || l.tax} (${plain(sum.taxRate, c)}%)`);
+    show("tax", money(sum.tax, c));
+    show("total", money(sum.total, c));
+
+    // Baris kosong tidak ikut tampil
+    const row = (name: string) => sheet.querySelector<HTMLElement>(`[data-row=${name}]`)!;
+    row("discount").hidden = !sum.discount;
+    row("tax").hidden = !sum.taxRate;
+    row("subtotal").hidden = !sum.discount && !sum.taxRate;
+    for (const n of ["number", "date", "due", "payment", "notes"]) {
+      const el = sheet.querySelector(`[data-v=${n}]`)!;
+      el.parentElement!.hidden = !el.textContent;
+    }
+    logoImage.hidden = !logo;
+    if (logo) logoImage.src = logo; else logoImage.removeAttribute("src");
+    form.querySelector<HTMLElement>("[data-action=logo]")!.hidden = !logo;
+  };
+  const update = () => {
+    render();
+    details.set({ fields: pick(DETAILS), logo, lastNumber });
+    draft.set({ fields: pick(DRAFT), items: readItems() });
+  };
+
+  const freshDraft = () => {
+    fill(DRAFT, { toName: "", toText: "", number: lastNumber ? nextNumber(lastNumber) : "INV-001", date: today(), due: "", discount: "", discountType: "percent", notes: "" });
+    list.replaceChildren();
+    addItem();
+  };
+
+  // Logo dikecilkan ke PNG agar muat di penyimpanan browser, tetap tajam saat dicetak
+  const loadLogo = (file?: File) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    const fail = () => { URL.revokeObjectURL(url); input("logo").value = ""; say(form.dataset.imageError!); };
+    img.onerror = fail;
+    img.onload = () => {
+      const { naturalWidth: w, naturalHeight: h } = img;
+      if (!w || !h) return fail();
+      const fit = Math.min(800 / w, 300 / h), scale = file.type === "image/svg+xml" ? fit : Math.min(1, fit);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(w * scale));
+      canvas.height = Math.max(1, Math.round(h * scale));
+      const ctx = canvas.getContext("2d")!;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      logo = canvas.toDataURL("image/png");
+      update();
+    };
+    img.src = url;
+  };
+
+  const actions: Record<string, (button: HTMLElement) => void> = {
+    add() { addItem().querySelector("input")!.focus(); update(); },
+    remove(button) {
+      button.closest("li")!.remove();
+      if (!list.children.length) addItem();
+      form.querySelector<HTMLElement>("[data-action=add]")!.focus();
+      update();
+    },
+    logo() { logo = ""; input("logo").value = ""; input("logo").focus(); update(); },
+    print() { lastNumber = value("number").trim(); update(); window.print(); },
+    new() { if (confirm(form.dataset.confirmNew)) { freshDraft(); update(); } },
+    clear() {
+      if (!confirm(form.dataset.confirmClear)) return;
+      form.reset();
+      logo = lastNumber = "";
+      input("accent").value = ink;
+      freshDraft();
+      render();
+      details.clear();
+      draft.clear();
+      say(form.dataset.cleared!);
+    },
+  };
+  document.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest<HTMLElement>("[data-action]");
+    if (button) actions[button.dataset.action!](button);
+  });
+
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("input", (e) => { if (e.target !== input("logo")) update(); });
+  form.addEventListener("change", (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el === input("logo")) return loadLogo(el.files?.[0]);
+    if (el.dataset.number === undefined || !el.value) return;
+    // Tulis ulang angka supaya pengunjung melihat bagaimana angkanya terbaca
+    const isMoney = el.dataset.number === "money", c = currency(), digits = isMoney ? CURRENCIES[c] : 2;
+    const n = round(parse(el.value), digits);
+    el.value = /\d/.test(el.value) ? plain(isMoney ? n : Math.max(0, n), c, digits, isMoney) : "";
+    update();
+  });
+
+  // Judul halaman menjadi nama file PDF
+  const pageTitle = document.title;
+  addEventListener("beforeprint", () => {
+    const name = [labels[value("language")].sheetTitle, value("number").trim(), value("toName").trim()].filter(Boolean).join(" ");
+    document.title = name.replace(/[\\/:*?"<>|]+/g, "-");
+  });
+  addEventListener("afterprint", () => { document.title = pageTitle; });
+
+  const saved = details.get(), open = draft.get();
+  logo = saved.logo ?? "";
+  lastNumber = saved.lastNumber ?? "";
+  input("accent").value = ink;
+  fill(DETAILS, saved.fields);
+  freshDraft();
+  if (open.items?.length) {
+    fill(DRAFT, open.fields);
+    list.replaceChildren();
+    open.items.forEach((i) => addItem(i));
+  }
+  render();
+</script>

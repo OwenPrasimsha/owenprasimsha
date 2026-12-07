@@ -136,6 +136,13 @@ tools:
         en: Turn text or an image into ASCII art, then copy the HTML.
         id: Ubah teks atau gambar menjadi ASCII art, lalu salin HTML-nya.
       href: /tools/ascii
+    - title:
+        en: Invoice Generator
+        id: Invoice Generator
+      text:
+        en: Create an invoice and save it as a PDF. No sign-up.
+        id: Buat invoice dan simpan sebagai PDF. Tanpa daftar.
+      href: /tools/invoice
 about:
   label:
     en: About
