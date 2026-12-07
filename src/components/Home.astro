@@ -1,7 +1,5 @@
 ---
 // Homepage untuk satu bahasa. Teks dari Keystatic (src/content/), dibaca saat build.
-import { createReader } from "@keystatic/core/reader";
-import keystaticConfig from "../../keystatic.config";
 import type { ImageMetadata } from "astro";
 import Base from "../layouts/Base.astro";
 import Header from "./Header.astro";
@@ -13,32 +11,16 @@ import Cursor from "./Cursor.astro";
 import Kinetic from "./Kinetic.astro";
 import Splash from "./Splash.astro";
 import { Image } from "astro:assets";
+import { getSite, localPath, reader, type Lang } from "../lib/site";
 
-interface Props { lang: "en" | "id" }
+interface Props { lang: Lang }
 const { lang } = Astro.props;
 
-const reader = createReader(process.cwd(), keystaticConfig);
-const home = await reader.singletons.home.readOrThrow();
+const { home, nav, contact, languages } = await getSite(lang);
 const entries = await reader.collections.portfolio.all();
 const images = import.meta.glob<{ default: ImageMetadata }>("/src/assets/portfolio/**/*.{jpg,jpeg,png,webp,avif}", { eager: true });
 
-const contact = {
-  email: home.contact.email,
-  phone: home.contact.phone,
-  whatsapp: home.contact.whatsappUrl ?? "",
-  location: home.contact.location[lang],
-  social: [
-    { label: "LinkedIn", href: home.contact.linkedin },
-    { label: "GitHub", href: home.contact.github },
-  ].filter((s): s is { label: string; href: string } => !!s.href),
-};
 const meta = { title: home.seo.title[lang], description: home.seo.description[lang] };
-const nav = [
-  { label: home.nav.work[lang], href: "#work" },
-  { label: home.nav.about[lang], href: "#about" },
-  { label: home.nav.services[lang], href: "#services" },
-  { label: home.nav.contact[lang], href: "#contact" },
-];
 const hero = { title: home.hero.title, role: home.hero.role[lang], subtitle: home.hero.subtitle[lang], button: home.hero.button[lang] };
 const projects = entries
   .filter((e) => images[e.entry.cover])
@@ -47,22 +29,18 @@ const projects = entries
     meta: [e.entry.category[lang], e.entry.year].filter(Boolean).join(" / "),
     text: e.entry.description[lang],
     image: images[e.entry.cover].default,
+    slide: (images[e.entry.slide ?? ""] ?? images[e.entry.cover]).default,
     alt: e.entry.title,
     href: e.entry.link || "#",
   }));
-// Sementara: foto diduplikasi jadi 2x sampai item portfolio bertambah
-const moreWork = [...projects, ...projects];
 const about = home.about.text[lang];
 const skillGroups = home.skill.groups.map((g) => ({ label: g.label[lang], items: g.items[lang] }));
 const services = home.services.items.map((s) => ({ title: s.title[lang], text: s.text[lang], tags: [...s.tags] }));
 const cta = { title: home.cta.title[lang], text: home.cta.text[lang] };
-const languages = [
-  { label: "EN", href: "/", current: lang === "en" },
-  { label: "ID", href: "/id/", current: lang === "id" },
-];
+const tools = home.tools.items.map((i) => ({ title: i.title[lang], text: i.text[lang], href: localPath(i.href, lang) }));
 ---
-<Base title={meta.title} description={meta.description} lang={lang}>
-  <Splash title={hero.title} role={hero.role} />
+<Base title={meta.title} description={meta.description} lang={lang} splash>
+  <Splash title={hero.title} role={hero.role} hint={home.hero.splashHint[lang]} />
   <Header nav={nav} languages={languages} />
 
   <main>
@@ -83,7 +61,7 @@ const languages = [
         <p class="mt-4 text-stone max-w-sm">{home.selected.intro[lang]}</p>
       </Fragment>
       <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 lg:gap-6">
-        {projects.map((p, i) => (
+        {projects.map(({ slide, ...p }, i) => (
           <Card {...p} index={i + 1} total={projects.length} linkLabel={home.selected.linkLabel[lang]} cursorLabel={home.selected.cursorLabel[lang]} />
         ))}
       </div>
@@ -114,16 +92,30 @@ const languages = [
     <Section label={home.moreWork.label[lang]} index={6} labelId="more-label" data-slider>
       <div data-slider-viewport class="overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div data-slider-track class="flex gap-4 w-max">
-          {moreWork.map((p) => (
+          {projects.map((p) => (
             <a href={p.href} target="_blank" rel="noopener" data-slider-item data-cursor="view" data-cursor-label={home.selected.cursorLabel[lang]} class="group block snap-start shrink-0 w-[75vw] md:w-88 overflow-hidden rounded-card">
-              <Image src={p.image} alt={p.alt} class="w-full aspect-[4/5] object-cover rounded-card motion-safe:transition-transform motion-safe:duration-(--duration-base) ease-out-soft motion-safe:group-hover:scale-103" />
+              <Image src={p.slide} alt={p.alt} class="w-full aspect-[4/5] object-cover rounded-card motion-safe:transition-transform motion-safe:duration-(--duration-base) ease-out-soft motion-safe:group-hover:scale-103" />
             </a>
           ))}
         </div>
       </div>
     </Section>
 
-    <Section id="contact" label={home.cta.label[lang]} index={7} labelId="contact-label">
+    <Section id="tools" label={`${home.tools.label[lang]} — ${String(tools.length).padStart(2, "0")}`} index={7} labelId="tools-label">
+      <ul>
+        {tools.map((tool) => (
+          <li class="group relative grid md:grid-cols-9 gap-4 items-end border-b border-line pb-6 pt-6 first:pt-0">
+            <div class="md:col-span-7">
+              <h3 class="font-title text-h1 transition-colors duration-(--duration-base) group-hover:text-signal">{tool.title}</h3>
+              <p class="mt-4 text-stone">{tool.text}</p>
+            </div>
+            <a href={tool.href} class="md:col-span-2 md:justify-self-end label text-paper transition-colors duration-(--duration-fast) group-hover:text-signal after:absolute after:inset-0 after:content-['']">{home.tools.linkLabel[lang]}<span class="sr-only">: {tool.title}</span> <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+
+    <Section id="contact" label={home.cta.label[lang]} index={8} labelId="contact-label">
       <Kinetic text={cta.title} class="font-display text-display" />
       <p class="mt-6 text-stone">{cta.text}</p>
       <div class="mt-8 flex flex-wrap gap-4">

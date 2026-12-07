@@ -19,6 +19,9 @@ nav:
   services:
     en: Services
     id: Layanan
+  tools:
+    en: Tools
+    id: Tools
   contact:
     en: Contact
     id: Kontak
@@ -37,6 +40,9 @@ hero:
   button:
     en: Let's talk
     id: Mari bicara
+  splashHint:
+    en: Scroll or click
+    id: Scroll atau klik
 skill:
   label:
     en: Skill
@@ -115,6 +121,21 @@ moreWork:
   label:
     en: More work
     id: Karya lainnya
+tools:
+  label:
+    en: Tools
+    id: Tools
+  linkLabel:
+    en: Open tool
+    id: Buka tool
+  items:
+    - title:
+        en: ASCII Generator
+        id: ASCII Generator
+      text:
+        en: Turn text or an image into ASCII art, then copy the HTML.
+        id: Ubah teks atau gambar menjadi ASCII art, lalu salin HTML-nya.
+      href: /tools/ascii
 about:
   label:
     en: About

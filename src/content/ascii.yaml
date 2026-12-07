@@ -1,0 +1,72 @@
+title:
+  en: 'ASCII Generator'
+  id: 'ASCII Generator'
+seoTitle:
+  en: 'ASCII Generator | Owen Prasimsha'
+  id: 'ASCII Generator | Owen Prasimsha'
+intro:
+  en: 'Turn text or an image into ASCII art, then copy the HTML. It runs in your browser, so your images are never uploaded.'
+  id: 'Ubah teks atau gambar menjadi ASCII art, lalu salin HTML-nya. Semua berjalan di browser Anda, jadi gambar tidak pernah diunggah.'
+modeText:
+  en: 'Text'
+  id: 'Teks'
+modeImage:
+  en: 'Image'
+  id: 'Gambar'
+textLabel:
+  en: 'Your text'
+  id: 'Teks Anda'
+defaultText:
+  en: 'Hello'
+  id: 'Halo'
+imageLabel:
+  en: 'Choose or drop an image'
+  id: 'Pilih atau tarik gambar ke sini'
+empty:
+  en: 'Add text or an image to start.'
+  id: 'Masukkan teks atau gambar untuk mulai.'
+width:
+  en: 'Width'
+  id: 'Lebar'
+characters:
+  en: 'Characters'
+  id: 'Karakter'
+classic:
+  en: 'Classic'
+  id: 'Klasik'
+blocks:
+  en: 'Blocks'
+  id: 'Blok'
+custom:
+  en: 'Custom'
+  id: 'Kustom'
+customLabel:
+  en: 'Light to dense'
+  id: 'Ringan ke padat'
+color:
+  en: 'Text'
+  id: 'Teks'
+background:
+  en: 'Background'
+  id: 'Latar'
+invert:
+  en: 'Invert'
+  id: 'Balik'
+copyHtml:
+  en: 'Copy HTML'
+  id: 'Salin HTML'
+copyText:
+  en: 'Copy text'
+  id: 'Salin teks'
+download:
+  en: 'Download .html'
+  id: 'Unduh .html'
+copied:
+  en: 'Copied'
+  id: 'Tersalin'
+copyFailed:
+  en: 'Copy failed. Use Download instead.'
+  id: 'Gagal menyalin. Gunakan tombol Unduh.'
+imageError:
+  en: 'This file can''t be opened as an image.'
+  id: 'File ini tidak bisa dibuka sebagai gambar.'

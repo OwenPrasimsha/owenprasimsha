@@ -1,0 +1,249 @@
+---
+// Halaman generator ASCII untuk satu bahasa. Teks dari Keystatic (src/content/ascii.yaml).
+// Kursor custom sengaja tidak dipakai: form lebih nyaman dengan kursor native.
+import Base from "../layouts/Base.astro";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
+import Section from "./Section.astro";
+import Button from "./Button.astro";
+import { getSite, localPath, reader, type Lang } from "../lib/site";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { home, nav, contact, languages } = await getSite(lang, "/tools/ascii");
+const t = await reader.singletons.ascii.readOrThrow();
+const field = "w-full rounded-card border border-stone bg-ink text-paper px-4";
+const mode = "label rounded-full px-6 h-10 inline-flex items-center border border-stone cursor-pointer text-paper has-checked:bg-paper has-checked:text-ink has-checked:border-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal";
+---
+<Base title={t.seoTitle[lang]} description={t.intro[lang]} lang={lang}>
+  <Header nav={nav} languages={languages} home={localPath("/", lang)} />
+
+  <main>
+    <Section label={home.tools.label[lang]} labelAs="p">
+      <Fragment slot="aside">
+        <h1 class="font-title text-h1 mt-6">{t.title[lang]}</h1>
+        <p class="mt-4 text-stone max-w-sm">{t.intro[lang]}</p>
+      </Fragment>
+
+      <form
+        data-ascii
+        data-lang={lang}
+        data-image-alt={t.title[lang]}
+        data-copied={t.copied[lang]}
+        data-copy-failed={t.copyFailed[lang]}
+        data-image-error={t.imageError[lang]}
+        class="flex flex-col gap-6"
+      >
+        <fieldset class="flex gap-2">
+          <legend class="sr-only">{t.modeText[lang]} / {t.modeImage[lang]}</legend>
+          <label class={mode}><input type="radio" name="mode" value="text" checked class="sr-only" />{t.modeText[lang]}</label>
+          <label class={mode}><input type="radio" name="mode" value="image" class="sr-only" />{t.modeImage[lang]}</label>
+        </fieldset>
+
+        <label data-panel="text" class="flex flex-col gap-2 [&[hidden]]:hidden">
+          <span class="label">{t.textLabel[lang]}</span>
+          <textarea name="text" rows="2" maxlength="200" spellcheck="false" class={`${field} py-3 resize-y`}>{t.defaultText[lang]}</textarea>
+        </label>
+        <label data-panel="image" hidden class="flex flex-col gap-2 [&[hidden]]:hidden">
+          <span class="label">{t.imageLabel[lang]}</span>
+          <input type="file" name="image" accept="image/*" class={`${field} py-3 file:mr-4`} />
+        </label>
+
+        <div data-frame class="min-h-48 grid place-items-center overflow-hidden rounded-card border border-line p-4">
+          <p data-empty hidden class="text-small text-paper bg-ink px-2">{t.empty[lang]}</p>
+          <pre data-preview role="img" class="ascii-preview"></pre>
+        </div>
+
+        <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-6 border-y border-line py-6">
+          <label class="flex flex-col gap-2">
+            <span class="label flex justify-between">{t.width[lang]} <output data-cols class="text-paper"></output></span>
+            <input type="range" name="cols" min="30" max="240" value="110" class="h-10 accent-signal" />
+          </label>
+          <div class="flex flex-col gap-4">
+            <label class="flex flex-col gap-2">
+              <span class="label">{t.characters[lang]}</span>
+              <select name="ramp" class={`${field} h-10`}>
+                <option value="classic">{t.classic[lang]}</option>
+                <option value="blocks">{t.blocks[lang]}</option>
+                <option value="custom">{t.custom[lang]}</option>
+              </select>
+            </label>
+            <label data-custom hidden class="flex flex-col gap-2 [&[hidden]]:hidden">
+              <span class="label">{t.customLabel[lang]}</span>
+              <input type="text" name="chars" value=".oO0" maxlength="24" autocomplete="off" spellcheck="false" class={`${field} h-10`} />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-4 content-start">
+            <label class="flex flex-col gap-2"><span class="label">{t.color[lang]}</span><input type="color" name="color" class="w-full h-10 bg-transparent" /></label>
+            <label class="flex flex-col gap-2"><span class="label">{t.background[lang]}</span><input type="color" name="background" class="w-full h-10 bg-transparent" /></label>
+          </div>
+          <label class="flex flex-col gap-2">
+            <span class="label">{t.invert[lang]}</span>
+            <span class="h-10 flex items-center"><input type="checkbox" name="invert" class="size-6 accent-signal" /></span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <Button data-action="html">{t.copyHtml[lang]}</Button>
+          <Button data-action="text" variant="secondary">{t.copyText[lang]}</Button>
+          <Button data-action="download" variant="secondary">{t.download[lang]}</Button>
+          <p data-status role="status" class="text-small text-paper"></p>
+        </div>
+      </form>
+    </Section>
+  </main>
+
+  <Footer email={contact.email} phone={contact.phone} whatsapp={contact.whatsapp} social={contact.social} backToTop={home.footer.backToTop[lang]} />
+</Base>
+
+<script>
+  import { CELL, RAMPS, SUB, density, toDocument, toHtml, toText } from "../lib/ascii";
+
+  const form = document.querySelector<HTMLFormElement>("[data-ascii]")!;
+  const find = <T extends HTMLElement>(s: string) => form.querySelector<T>(s)!;
+  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const preview = find<HTMLPreElement>("[data-preview]"), frame = find("[data-frame]"), status = find("[data-status]");
+  const css = getComputedStyle(document.documentElement);
+  const heading = css.getPropertyValue("--font-heading");
+  input("color").value = css.getPropertyValue("--color-paper").trim();
+  input("background").value = css.getPropertyValue("--color-ink").trim();
+
+  const MAX_ROWS = 400;
+  let picture: HTMLImageElement | null = null;
+  let art = "", queued = 0, statusTimer = 0, loadId = 0;
+
+  const mode = () => (form.elements.namedItem("mode") as RadioNodeList).value;
+  const label = () => (mode() === "text" ? input("text").value : form.dataset.imageAlt!);
+  const html = () => toHtml(art, { label: label(), color: input("color").value, background: input("background").value });
+  const say = (text: string) => {
+    status.textContent = text;
+    clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => { status.textContent = ""; }, 4000);
+  };
+  const light = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+  };
+
+  const canvas = (cols: number, rows: number) => {
+    const c = document.createElement("canvas");
+    c.width = cols * SUB; c.height = Math.max(1, Math.min(MAX_ROWS, Math.round(rows))) * SUB;
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.imageSmoothingQuality = "high";
+    return { c, ctx };
+  };
+
+  const fromText = (cols: number, invert: boolean) => {
+    const lines = input("text").value.trimEnd().split("\n");
+    if (!lines.join("").trim()) return null;
+    // Karakter hasil lebih tinggi daripada lebar, jadi huruf dipipihkan vertikal sebesar CELL
+    const pad = 2 * SUB, font = (px: number) => `800 condensed ${px}px ${heading}`;
+    const probe = canvas(1, 1).ctx;
+    probe.font = font(100);
+    const widest = Math.max(...lines.map((l) => probe.measureText(l).width), 1);
+    const tall = lines.length * 0.95 + 0.1;
+    const size = Math.min(((cols * SUB - pad * 2) / widest) * 100, (MAX_ROWS * SUB - pad * 2) / CELL / tall);
+    const { c, ctx } = canvas(cols, (size * tall * CELL + pad * 2) / SUB);
+    ctx.setTransform(1, 0, 0, CELL, pad, pad);
+    ctx.font = font(size);
+    lines.forEach((l, i) => ctx.fillText(l, 0, size * (0.75 + i * 0.95)));
+    return density(ctx.getImageData(0, 0, c.width, c.height), "alpha", invert);
+  };
+
+  const fromImage = (cols: number, invert: boolean) => {
+    if (!picture) return null;
+    // Gambar sangat tinggi: kurangi kolom agar proporsi tetap benar
+    const ratio = (CELL * picture.naturalHeight) / picture.naturalWidth;
+    const fitted = Math.max(1, Math.min(cols, Math.floor(MAX_ROWS / ratio)));
+    const { c, ctx } = canvas(fitted, fitted * ratio);
+    ctx.drawImage(picture, 0, 0, c.width, c.height);
+    const ink = light(input("color").value) >= light(input("background").value) ? "light" : "dark";
+    return density(ctx.getImageData(0, 0, c.width, c.height), ink, invert);
+  };
+
+  // Pratinjau pas dengan lebar bingkai dan maks 70% tinggi layar, supaya pengaturan tetap terjangkau
+  const fit = () => {
+    const pad = parseFloat(getComputedStyle(frame).paddingLeft) * 2;
+    preview.style.fontSize = "10px";
+    const { width: w, height: h } = preview.getBoundingClientRect();
+    if (w) preview.style.fontSize = `${Math.min(20, (10 * (frame.clientWidth - pad)) / w, (7 * innerHeight) / h)}px`;
+  };
+
+  const render = () => {
+    queued = 0;
+    const isText = mode() === "text", ramp = input("ramp").value, cols = Number(input("cols").value);
+    find("[data-panel=text]").hidden = !isText;
+    find("[data-panel=image]").hidden = isText;
+    find("[data-custom]").hidden = ramp !== "custom";
+    find("[data-cols]").textContent = String(cols);
+
+    const cells = (isText ? fromText : fromImage)(cols, input("invert").checked);
+    const chars = ramp === "custom" ? input("chars").value.replace(/\s/g, "") || RAMPS.classic : RAMPS[ramp];
+    art = cells ? toText(cells, chars, isText && ramp !== "blocks") : "";
+
+    preview.textContent = art;
+    preview.hidden = !art;
+    preview.setAttribute("aria-label", label());
+    preview.style.color = input("color").value;
+    frame.style.background = input("background").value;
+    find("[data-empty]").hidden = !!art;
+    form.querySelectorAll<HTMLButtonElement>("[data-action]").forEach((b) => { b.disabled = !art; });
+    fit();
+  };
+  const update = () => { if (!queued) queued = requestAnimationFrame(render); };
+
+  const load = (file?: File) => {
+    if (!file) return;
+    const id = ++loadId, url = URL.createObjectURL(file), img = new Image();
+    const done = (ok: boolean) => {
+      if (id === loadId) {
+        if (picture) URL.revokeObjectURL(picture.src);
+        picture = ok ? img : null;
+        if (!ok) say(form.dataset.imageError!);
+        update();
+      }
+      if (!ok || id !== loadId) URL.revokeObjectURL(url);
+    };
+    img.onload = () => done(img.naturalWidth > 0 && img.naturalHeight > 0);
+    img.onerror = () => done(false);
+    img.src = url;
+  };
+
+  form.addEventListener("submit", (e) => e.preventDefault());
+  form.addEventListener("input", update);
+  input("image").addEventListener("change", () => load(input("image").files?.[0]));
+  form.addEventListener("dragover", (e) => e.preventDefault());
+  form.addEventListener("drop", (e) => {
+    const files = e.dataTransfer?.files;
+    if (!files?.length) return;
+    e.preventDefault();
+    find<HTMLInputElement>("[name=mode][value=image]").checked = true;
+    input("image").files = files;
+    load(files[0]);
+    update();
+  });
+
+  form.addEventListener("click", async (e) => {
+    const action = (e.target as Element).closest<HTMLElement>("[data-action]")?.dataset.action;
+    if (!action || !art) return;
+    if (action === "download") {
+      const page = toDocument(html(), { title: "ASCII", background: input("background").value, lang: form.dataset.lang! });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([page], { type: "text/html" }));
+      a.download = "ascii.html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(action === "html" ? html() : art);
+      say(form.dataset.copied!);
+    } catch {
+      say(form.dataset.copyFailed!);
+    }
+  });
+
+  new ResizeObserver(fit).observe(frame);
+  render();
+  document.fonts.load(`800 condensed 100px ${heading}`).then(update, () => {});
+</script>

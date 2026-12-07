@@ -1,50 +1,201 @@
 ---
-// Splash sebelum homepage (sekali per sesi browser). Hanya tampil bila html punya .splash-active
+// Splash ASCII sebelum homepage (sekali per sesi browser). Hanya tampil bila html punya .splash-active
 // (dipasang skrip inline di Base.astro), jadi tanpa JS / reduced motion halaman langsung tampil.
-interface Props { title: string; role: string }
-const { title, role } = Astro.props;
-const words = title.split(" ");
-const offsets = words.map((_, i) => words.slice(0, i).join("").length);
+// Menunggu aksi pengunjung: scroll, klik, tap, atau tombol keyboard → karakter menyebar, hero muncul.
+interface Props { title: string; role: string; hint: string }
+const { title, role, hint } = Astro.props;
 ---
-<div class="splash" data-splash aria-hidden="true">
-  <div class="splash-inner">
-    <p class="font-display text-display splash-title">
-      {words.map((w, wi) => (
-        <>{wi > 0 && " "}<span class="inline-block whitespace-nowrap">{[...w].map((c, ci) => <span class="splash-letter" style={`--i:${offsets[wi] + ci}`}>{c}</span>)}</span></>
-      ))}
-    </p>
-    <div class="splash-meta">
-      <span class="label">{role}</span>
-      <span class="label" data-splash-count>000</span>
-    </div>
-    <div class="splash-bar"><span data-splash-bar></span></div>
+<div class="splash" data-splash data-title={title}>
+  <canvas class="splash-canvas" data-splash-canvas aria-hidden="true"></canvas>
+  <div class="splash-meta">
+    <span class="label" aria-hidden="true">{role}</span>
+    <button type="button" class="label text-paper">{hint}</button>
   </div>
 </div>
 
 <script>
   const root = document.documentElement;
   const splash = document.querySelector<HTMLElement>("[data-splash]");
-  const bar = document.querySelector<HTMLElement>("[data-splash-bar]");
-  const count = document.querySelector<HTMLElement>("[data-splash-count]");
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-splash-canvas]");
+  const ctx = canvas?.getContext("2d");
 
-  if (root.classList.contains("splash-active") && splash && bar && count) {
-    const DURATION = 1600;
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const p = Math.min(1, (now - t0) / DURATION);
-      const eased = 1 - Math.pow(1 - p, 3);
-      bar.style.transform = `scaleX(${eased})`;
-      count.textContent = String(Math.round(eased * 100)).padStart(3, "0");
-      if (p < 1) return requestAnimationFrame(step);
-      splash.classList.add("is-leaving");
-      splash.addEventListener("transitionend", () => {
-        root.classList.remove("splash-active");
-        splash.remove();
-      }, { once: true });
+  // x/y = posisi asal, dx/dy = geseran saat hover, delay = urutan muncul (0–1), bx/by = arah sebar
+  type Cell = { x: number; y: number; c: string; dx: number; dy: number; delay: number; hot: boolean; bx: number; by: number; wait: number };
+
+  const RAMP = ".:-=+*#%@"; // tepi huruf = karakter ringan, isi huruf = karakter padat
+  const INTRO = 800, BURST = 900;
+  const RADIUS = 120, PUSH = 26, LERP = 0.15;
+
+  const start = (splash: HTMLElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+    const css = getComputedStyle(root);
+    const paper = css.getPropertyValue("--color-paper"), signal = css.getPropertyValue("--color-signal");
+    const heading = css.getPropertyValue("--font-heading");
+    const mono = getComputedStyle(canvas).fontFamily;
+    const lines = (splash.dataset.title ?? "").toUpperCase().split(" ").filter(Boolean);
+
+    let cells: Cell[] = [];
+    let width = 0, height = 0, font = 0;
+    let pointer: { x: number; y: number } | null = null;
+    let introAt = 0, burstAt = 0, frame = 0;
+
+    // Gambar nama dengan font heading di kanvas bantu, lalu ubah tiap petak menjadi satu karakter
+    const build = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      width = canvas.clientWidth; height = canvas.clientHeight;
+      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const style = getComputedStyle(splash);
+      const left = parseFloat(style.paddingLeft);
+      const room = width - left * 2;
+      const portrait = height > width;
+      font = Math.max(6, Math.min(12, width / 110));
+      const cw = font * 0.62, ch = font * 0.92;
+
+      const off = document.createElement("canvas");
+      off.width = Math.ceil(width); off.height = Math.ceil(height);
+      const o = off.getContext("2d", { willReadFrequently: true });
+      if (!o || !off.width || !off.height) return;
+      const face = (px: number) => `800 ${portrait ? "extra-condensed" : "condensed"} ${px}px ${heading}`;
+      o.font = face(100);
+      const widest = Math.max(...lines.map((l) => o.measureText(l).width));
+      const size = Math.min((room / widest) * 100, (height * 0.72) / (lines.length * 0.8));
+      const step = size * 0.8;
+      o.font = face(size);
+      o.textBaseline = "alphabetic";
+      const top = (height - (step * (lines.length - 1) + size * 0.7)) / 2 + size * 0.7;
+      lines.forEach((l, i) => o.fillText(l, left, top + i * step));
+
+      const { data } = o.getImageData(0, 0, off.width, off.height);
+      cells = [];
+      for (let y = 0; y + ch <= height; y += ch) {
+        for (let x = left; x + cw <= width; x += cw) {
+          let sum = 0, n = 0;
+          for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 3; sx++) {
+            const px = Math.floor(x + ((sx + 0.5) * cw) / 3), py = Math.floor(y + ((sy + 0.5) * ch) / 4);
+            sum += data[(py * off.width + px) * 4 + 3]; n++;
+          }
+          const cover = sum / n / 255;
+          if (cover < 0.15) continue;
+          const tone = Math.max(0, cover - Math.random() * 0.35);
+          cells.push({
+            x: x + cw / 2, y: y + ch / 2, c: RAMP[Math.round(tone * (RAMP.length - 1))],
+            dx: 0, dy: 0, delay: Math.random(), hot: false, bx: 0, by: 0, wait: 0,
+          });
+        }
+      }
     };
-    requestAnimationFrame(step);
-    try { sessionStorage.setItem("splash-seen", "1"); } catch {}
+
+    const draw = (now: number) => {
+      frame = 0;
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = `${font}px ${mono}`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+      const intro = Math.min(1, (now - introAt) / INTRO);
+      const burst = burstAt ? Math.min(1, Math.max(0, now - burstAt) / BURST) : 0;
+      let moving = intro < 1 || burstAt > 0;
+
+      for (const hot of [false, true]) {
+        ctx.fillStyle = hot ? signal : paper;
+        for (const p of cells) {
+          if (p.hot !== hot) continue;
+          if (intro < p.delay) continue;
+          if (burstAt) {
+            const t = Math.min(1, Math.max(0, (burst - p.wait) / (1 - p.wait)));
+            const eased = 1 - Math.pow(1 - t, 3);
+            if (t >= 1) continue;
+            ctx.globalAlpha = 1 - t;
+            ctx.fillText(p.c, p.x + p.dx + p.bx * eased, p.y + p.dy + p.by * eased);
+          } else {
+            ctx.fillText(p.c, p.x + p.dx, p.y + p.dy);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Hover: karakter di dekat kursor terdorong menjauh, lalu kembali. Berhenti menggambar saat diam.
+      if (!burstAt) {
+        for (const p of cells) {
+          let tx = 0, ty = 0;
+          p.hot = false;
+          if (pointer) {
+            const ox = p.x - pointer.x, oy = p.y - pointer.y, d = Math.hypot(ox, oy) || 1;
+            if (d < RADIUS) {
+              const f = 1 - d / RADIUS;
+              tx = (ox / d) * f * PUSH; ty = (oy / d) * f * PUSH;
+              p.hot = f > 0.35;
+            }
+          }
+          if (Math.abs(tx - p.dx) + Math.abs(ty - p.dy) > 0.1) {
+            p.dx += (tx - p.dx) * LERP; p.dy += (ty - p.dy) * LERP;
+            moving = true;
+          }
+        }
+      }
+
+      if (burst >= 1) return finish();
+      if (moving) request();
+    };
+    const request = () => { if (!frame) frame = requestAnimationFrame(draw); };
+
+    const events = new AbortController();
+    const on = { signal: events.signal, passive: true };
+
+    const finish = () => {
+      events.abort();
+      root.classList.remove("splash-active", "splash-leaving");
+      splash.remove();
+    };
+
+    const leave = (x?: number, y?: number) => {
+      if (burstAt) return;
+      const from = { x: x ?? pointer?.x ?? width / 2, y: y ?? pointer?.y ?? height / 2 };
+      const reach = Math.hypot(width, height);
+      for (const p of cells) {
+        const ox = p.x - from.x, oy = p.y - from.y, d = Math.hypot(ox, oy);
+        const angle = Math.atan2(oy, ox) + (Math.random() - 0.5) * 0.9;
+        const far = reach * (0.15 + Math.random() * 0.45);
+        p.bx = Math.cos(angle) * far; p.by = Math.sin(angle) * far;
+        p.wait = Math.min(0.35, (d / reach) * 0.45);
+      }
+      burstAt = performance.now();
+      root.classList.add("splash-leaving");
+      try { sessionStorage.setItem("splash-seen", "1"); } catch {}
+      request();
+      setTimeout(finish, BURST + 400); // cadangan bila tab tidak menggambar
+    };
+
+    addEventListener("wheel", (e) => { if (!e.ctrlKey) leave(); }, on);
+    addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.key === "Shift") return;
+      leave();
+    }, on);
+    splash.addEventListener("pointerdown", (e) => leave(e.clientX, e.clientY), on);
+    splash.addEventListener("click", () => leave(), on); // aktivasi dari pembaca layar / kontrol suara
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || burstAt) return;
+      pointer = { x: e.clientX, y: e.clientY };
+      request();
+    }, on);
+    root.addEventListener("pointerleave", () => { pointer = null; request(); }, on);
+    addEventListener("resize", () => { if (!burstAt) { build(); request(); } }, on);
+
+    // Tunggu font heading (maks 1,2 detik) agar bentuk huruf benar
+    const ready = Promise.all(["condensed", "extra-condensed"].map((s) => document.fonts.load(`800 ${s} 100px ${heading}`, lines.join(""))));
+    Promise.race([ready, new Promise((r) => setTimeout(r, 1200))]).catch(() => {}).then(() => {
+      if (burstAt) return;
+      build();
+      introAt = performance.now();
+      request();
+    });
+  };
+
+  if (root.classList.contains("splash-active") && splash && canvas && ctx) {
+    root.dataset.splashReady = "";
+    start(splash, canvas, ctx);
   } else {
+    root.classList.remove("splash-active");
     splash?.remove();
   }
 </script>

@@ -2,8 +2,8 @@
 
 ## Header / navigasi
 
-- EN: Work / About / Services / Contact
-- ID: Karya / Tentang / Layanan / Kontak
+- EN: Work / About / Services / Tools / Contact
+- ID: Karya / Tentang / Layanan / Tools / Kontak
 - Wordmark: Owen Prasimsha
 - Pengalih bahasa: EN / ID
 
@@ -17,6 +17,7 @@
 - ID peran: Web developer
 - ID subjudul: Saya membuat website yang rapi dan terstruktur dengan WordPress dan Elementor untuk agensi dan bisnis.
 - ID tombol: Mari bicara
+- Petunjuk splash EN: Scroll or click / ID: Scroll atau klik
 
 ## Skill
 
@@ -30,7 +31,7 @@ Tiga kelompok (label kelompok EN / ID):
   - EN: Responsive web design, Website performance, SEO, Figma to WordPress handoff
   - ID: Responsive web design, Website performance, SEO, Handoff desain Figma ke WordPress
 
-## Selected projects (3 card dari koleksi portfolio)
+## Selected projects (card dari koleksi portfolio)
 
 Foto: 3 file di src/assets/portfolio/.
 
@@ -41,6 +42,13 @@ Foto: 3 file di src/assets/portfolio/.
 3. EN: Project Three / ... [nanti saya ganti dari CMS, skrng placeholder text dlu]
    ID: Proyek Tiga / ... [nanti saya ganti dari CMS, skrng placeholder text dlu]
 
+4. Cendekia School / LMS / 2026
+   - EN: An online learning website with courses, lessons, and quizzes, built on a custom WordPress theme with Sensei LMS.
+   - ID: Website pembelajaran online dengan kursus, materi, dan kuis, dibangun dengan tema WordPress kustom dan Sensei LMS.
+5. The Lonely Road / 3D Game (ID: Game 3D) / 2026
+   - EN: A small 3D driving game in the browser, built with Three.js. The car drives itself, you only steer, and there are no brakes.
+   - ID: Game menyetir 3D sederhana di browser, dibuat dengan Three.js. Mobilnya jalan sendiri, Anda hanya menyetir, dan tidak ada rem.
+
 - Tautan tiap card: link eksternal. Label tautan EN: View project / ID: Lihat proyek
 - Label kursor saat hover card EN: Look / ID: Lihat
 
@@ -48,6 +56,41 @@ Foto: 3 file di src/assets/portfolio/.
 
 - Hanya gambar, tanpa teks panjang. Memakai gambar dari koleksi portfolio.
 - EN judul section: More work / ID: Karya lainnya
+
+## Tools
+
+Section di homepage (daftar baris) sesudah slider. Label section EN / ID: Tools. Label tautan EN: Open tool / ID: Buka tool
+
+1. ASCII Generator (/tools/ascii)
+   - EN: Turn text or an image into ASCII art, then copy the HTML.
+   - ID: Ubah teks atau gambar menjadi ASCII art, lalu salin HTML-nya.
+
+### Halaman ASCII Generator (EN / ID)
+
+- Judul: ASCII Generator / ASCII Generator
+- Meta title: ASCII Generator | Owen Prasimsha / ASCII Generator | Owen Prasimsha
+- Penjelasan: Turn text or an image into ASCII art, then copy the HTML. It runs in your browser, so your images are never uploaded. / Ubah teks atau gambar menjadi ASCII art, lalu salin HTML-nya. Semua berjalan di browser Anda, jadi gambar tidak pernah diunggah.
+- Mode teks: Text / Teks
+- Mode gambar: Image / Gambar
+- Label teks: Your text / Teks Anda
+- Teks awal: Hello / Halo
+- Label gambar: Choose or drop an image / Pilih atau tarik gambar ke sini
+- Pratinjau kosong: Add text or an image to start. / Masukkan teks atau gambar untuk mulai.
+- Lebar: Width / Lebar
+- Karakter: Characters / Karakter
+- Pilihan klasik: Classic / Klasik
+- Pilihan blok: Blocks / Blok
+- Pilihan kustom: Custom / Kustom
+- Label karakter kustom: Light to dense / Ringan ke padat
+- Warna teks: Text / Teks
+- Warna latar: Background / Latar
+- Balik: Invert / Balik
+- Tombol salin HTML: Copy HTML / Salin HTML
+- Tombol salin teks: Copy text / Salin teks
+- Tombol unduh: Download .html / Unduh .html
+- Pesan tersalin: Copied / Tersalin
+- Pesan gagal salin: Copy failed. Use Download instead. / Gagal menyalin. Gunakan tombol Unduh.
+- Pesan gambar gagal: This file can't be opened as an image. / File ini tidak bisa dibuka sebagai gambar.
 
 ## Tentang
 

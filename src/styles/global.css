@@ -153,31 +153,27 @@ html { scroll-behavior: auto; }
 .js-words [data-words] span { color: var(--color-stone); transition: color var(--duration-fast) linear; }
 .js-words [data-words] span.is-lit { color: var(--color-paper); }
 
-/* Splash: hanya tampil saat html.splash-active */
+/* Splash ASCII: hanya tampil saat html.splash-active. Di bawah kursor custom (z-index 100). */
 .splash { display: none; }
 .splash-active { overflow: hidden; }
 .splash-active .splash {
-  display: flex; position: fixed; inset: 0; z-index: 200;
-  background: var(--color-ink); color: var(--color-paper);
-  padding: 0 var(--spacing-gutter);
-  align-items: center;
-  transition: transform 800ms var(--ease-out-soft);
+  display: block; position: fixed; inset: 0; z-index: 80;
+  padding: 0 var(--spacing-gutter); touch-action: none; user-select: none;
 }
 @media (min-width: 64rem) { .splash-active .splash { padding: 0 var(--spacing-gutter-lg); } }
-.splash.is-leaving { transform: translateY(-100%); }
-.splash-inner { width: 100%; max-width: var(--container-site); margin: 0 auto; }
-.splash-letter {
-  display: inline-block; font-stretch: 62%; opacity: 0;
-  animation: splash-letter 900ms var(--ease-out-soft) forwards;
-  animation-delay: calc(var(--i) * 40ms);
+.splash::before {
+  content: ""; position: absolute; inset: 0; background: var(--color-ink);
+  transition: opacity var(--duration-reveal) var(--ease-out-soft);
 }
-@keyframes splash-letter {
-  from { opacity: 0; font-stretch: 62%; transform: translateY(var(--reveal-distance)); }
-  60% { font-stretch: 100%; }
-  to { opacity: 1; font-stretch: 80%; transform: none; }
+.splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.splash-meta {
+  position: absolute; inset: auto var(--spacing-gutter) 1.5rem; display: flex; justify-content: space-between;
+  transition: opacity var(--duration-base) var(--ease-out-soft);
 }
-.splash-meta { display: flex; justify-content: space-between; margin-top: 1.5rem; }
-.splash-bar { margin-top: 0.75rem; height: 1px; background: var(--color-line); }
-.splash-bar span { display: block; height: 100%; background: var(--color-signal); transform: scaleX(0); transform-origin: left; }
-/* Animasi intro hero ditahan sampai splash selesai */
-.splash-active [data-intro] { animation-play-state: paused; }
+@media (min-width: 64rem) { .splash-meta { inset-inline: var(--spacing-gutter-lg); } }
+.splash-leaving .splash::before, .splash-leaving .splash-meta { opacity: 0; }
+/* Intro hero & reveal section ditahan sampai karakter mulai menyebar */
+.splash-active:not(.splash-leaving) :is([data-intro], [data-reveal].is-in) { animation-play-state: paused; }
+
+/* Generator ASCII: pratinjau (ukuran huruf diatur skrip agar pas dengan bingkai) */
+.ascii-preview { width: max-content; font-family: ui-monospace, Menlo, Consolas, monospace; line-height: 1; letter-spacing: 0; }

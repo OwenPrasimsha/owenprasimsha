@@ -21,7 +21,8 @@
 
 ## 5 halaman
 
-1. Homepage saja (satu halaman, tanpa halaman detail).
+1. Homepage (satu halaman, tanpa halaman detail proyek).
+2. ASCII Generator (/tools/ascii), tool gratis. Tool lain bisa menyusul di section Tools.
 
 urutan section mungkin mirip2 reference
 
@@ -32,6 +33,7 @@ urutan section mungkin mirip2 reference
 - Projects or Portfolio more simple image2 only slider similar to the reference
 - Tntang saya
 - what to do or service
+- Tools (daftar tool gratis, satu baris per tool)
 - CTA ( Let's Talk text like refernce )
 - Footer
 
