@@ -1,0 +1,138 @@
+title:
+  en: 'Invoice Generator'
+  id: 'Invoice Generator'
+seoTitle:
+  en: 'Invoice Generator | Owen Prasimsha'
+  id: 'Invoice Generator | Owen Prasimsha'
+intro:
+  en: 'Fill in the form and save your invoice as a PDF. It runs in your browser, so nothing is uploaded.'
+  id: 'Isi formulir, lalu simpan invoice sebagai PDF. Semua berjalan di browser Anda, jadi tidak ada data yang diunggah.'
+yourDetails:
+  en: 'Your details'
+  id: 'Detail Anda'
+client:
+  en: 'Client'
+  id: 'Klien'
+name:
+  en: 'Name'
+  id: 'Nama'
+details:
+  en: 'Address and contact'
+  id: 'Alamat dan kontak'
+logo:
+  en: 'Logo (optional)'
+  id: 'Logo (opsional)'
+removeLogo:
+  en: 'Remove logo'
+  id: 'Hapus logo'
+currency:
+  en: 'Currency'
+  id: 'Mata uang'
+language:
+  en: 'Invoice language'
+  id: 'Bahasa invoice'
+accent:
+  en: 'Accent colour'
+  id: 'Warna aksen'
+items:
+  en: 'Items'
+  id: 'Item'
+addItem:
+  en: 'Add item'
+  id: 'Tambah item'
+remove:
+  en: 'Remove'
+  id: 'Hapus'
+discountTax:
+  en: 'Discount and tax (optional)'
+  id: 'Diskon dan pajak (opsional)'
+discountType:
+  en: 'Discount type'
+  id: 'Jenis diskon'
+taxName:
+  en: 'Tax name'
+  id: 'Nama pajak'
+taxRate:
+  en: 'Tax rate (%)'
+  id: 'Tarif pajak (%)'
+paymentNotes:
+  en: 'Payment and notes (optional)'
+  id: 'Pembayaran dan catatan (opsional)'
+sheetTitle:
+  en: 'Invoice'
+  id: 'Invoice'
+from:
+  en: 'From'
+  id: 'Dari'
+billTo:
+  en: 'Bill to'
+  id: 'Ditagihkan kepada'
+number:
+  en: 'Invoice number'
+  id: 'Nomor invoice'
+date:
+  en: 'Date'
+  id: 'Tanggal'
+due:
+  en: 'Due date'
+  id: 'Jatuh tempo'
+description:
+  en: 'Description'
+  id: 'Deskripsi'
+qty:
+  en: 'Qty'
+  id: 'Qty'
+price:
+  en: 'Price'
+  id: 'Harga'
+amount:
+  en: 'Amount'
+  id: 'Jumlah'
+subtotal:
+  en: 'Subtotal'
+  id: 'Subtotal'
+discount:
+  en: 'Discount'
+  id: 'Diskon'
+tax:
+  en: 'Tax'
+  id: 'Pajak'
+total:
+  en: 'Total'
+  id: 'Total'
+payment:
+  en: 'Payment details'
+  id: 'Detail pembayaran'
+notes:
+  en: 'Notes'
+  id: 'Catatan'
+preview:
+  en: 'Invoice preview'
+  id: 'Pratinjau invoice'
+download:
+  en: 'Save as PDF'
+  id: 'Simpan PDF'
+newInvoice:
+  en: 'New invoice'
+  id: 'Invoice baru'
+hint:
+  en: 'In the print window, choose "Save as PDF". If nothing opens, use this page in Chrome or Safari.'
+  id: 'Di jendela cetak, pilih "Simpan sebagai PDF". Jika tidak terbuka, buka halaman ini di Chrome atau Safari.'
+saved:
+  en: 'Your details, logo, payment details and tax are saved in this browser for next time.'
+  id: 'Detail Anda, logo, detail pembayaran, dan pajak disimpan di browser ini untuk berikutnya.'
+clear:
+  en: 'Clear everything'
+  id: 'Hapus semua'
+confirmNew:
+  en: 'Start a new invoice? The client, items, discount and notes will be cleared.'
+  id: 'Mulai invoice baru? Klien, item, diskon, dan catatan akan dihapus.'
+confirmClear:
+  en: 'Clear this invoice and your saved details?'
+  id: 'Hapus invoice ini dan detail Anda yang tersimpan?'
+cleared:
+  en: 'Everything is cleared.'
+  id: 'Semua sudah dihapus.'
+imageError:
+  en: 'This file can''t be opened as an image.'
+  id: 'File ini tidak bisa dibuka sebagai gambar.'

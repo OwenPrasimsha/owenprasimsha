@@ -64,6 +64,9 @@ Section di homepage (daftar baris) sesudah slider. Label section EN / ID: Tools.
 1. ASCII Generator (/tools/ascii)
    - EN: Turn text or an image into ASCII art, then copy the HTML.
    - ID: Ubah teks atau gambar menjadi ASCII art, lalu salin HTML-nya.
+2. Invoice Generator (/tools/invoice)
+   - EN: Create an invoice and save it as a PDF. No sign-up.
+   - ID: Buat invoice dan simpan sebagai PDF. Tanpa daftar.
 
 ### Halaman ASCII Generator (EN / ID)
 
@@ -90,6 +93,55 @@ Section di homepage (daftar baris) sesudah slider. Label section EN / ID: Tools.
 - Tombol unduh: Download .html / Unduh .html
 - Pesan tersalin: Copied / Tersalin
 - Pesan gagal salin: Copy failed. Use Download instead. / Gagal menyalin. Gunakan tombol Unduh.
+- Pesan gambar gagal: This file can't be opened as an image. / File ini tidak bisa dibuka sebagai gambar.
+
+### Halaman Invoice Generator (EN / ID)
+
+- Judul: Invoice Generator / Invoice Generator
+- Meta title: Invoice Generator | Owen Prasimsha / Invoice Generator | Owen Prasimsha
+- Penjelasan: Fill in the form and save your invoice as a PDF. It runs in your browser, so nothing is uploaded. / Isi formulir, lalu simpan invoice sebagai PDF. Semua berjalan di browser Anda, jadi tidak ada data yang diunggah.
+- Kelompok detail usaha: Your details / Detail Anda
+- Kelompok klien: Client / Klien
+- Nama: Name / Nama
+- Alamat & kontak: Address and contact / Alamat dan kontak
+- Logo: Logo (optional) / Logo (opsional)
+- Tombol hapus logo: Remove logo / Hapus logo
+- Mata uang: Currency / Mata uang
+- Bahasa invoice: Invoice language / Bahasa invoice
+- Warna aksen: Accent colour / Warna aksen
+- Kelompok item: Items / Item
+- Tombol tambah item: Add item / Tambah item
+- Tombol hapus item: Remove / Hapus
+- Kelompok diskon & pajak: Discount and tax (optional) / Diskon dan pajak (opsional)
+- Jenis diskon: Discount type / Jenis diskon
+- Nama pajak: Tax name / Nama pajak
+- Tarif pajak: Tax rate (%) / Tarif pajak (%)
+- Kelompok pembayaran & catatan: Payment and notes (optional) / Pembayaran dan catatan (opsional)
+- Lembar: judul: Invoice / Invoice
+- Lembar: dari: From / Dari
+- Lembar: untuk: Bill to / Ditagihkan kepada
+- Lembar: nomor: Invoice number / Nomor invoice
+- Lembar: tanggal: Date / Tanggal
+- Lembar: jatuh tempo: Due date / Jatuh tempo
+- Lembar: deskripsi: Description / Deskripsi
+- Lembar: qty: Qty / Qty
+- Lembar: harga: Price / Harga
+- Lembar: jumlah: Amount / Jumlah
+- Lembar: subtotal: Subtotal / Subtotal
+- Lembar: diskon: Discount / Diskon
+- Lembar: pajak: Tax / Pajak
+- Lembar: total: Total / Total
+- Lembar: detail pembayaran: Payment details / Detail pembayaran
+- Lembar: catatan: Notes / Catatan
+- Nama pratinjau (pembaca layar): Invoice preview / Pratinjau invoice
+- Tombol simpan PDF: Save as PDF / Simpan PDF
+- Tombol invoice baru: New invoice / Invoice baru
+- Petunjuk PDF: In the print window, choose "Save as PDF". If nothing opens, use this page in Chrome or Safari. / Di jendela cetak, pilih "Simpan sebagai PDF". Jika tidak terbuka, buka halaman ini di Chrome atau Safari.
+- Info penyimpanan: Your details, logo, payment details and tax are saved in this browser for next time. / Detail Anda, logo, detail pembayaran, dan pajak disimpan di browser ini untuk berikutnya.
+- Tombol hapus data: Clear everything / Hapus semua
+- Konfirmasi invoice baru: Start a new invoice? The client, items, discount and notes will be cleared. / Mulai invoice baru? Klien, item, diskon, dan catatan akan dihapus.
+- Konfirmasi hapus data: Clear this invoice and your saved details? / Hapus invoice ini dan detail Anda yang tersimpan?
+- Pesan terhapus: Everything is cleared. / Semua sudah dihapus.
 - Pesan gambar gagal: This file can't be opened as an image. / File ini tidak bisa dibuka sebagai gambar.
 
 ## Tentang

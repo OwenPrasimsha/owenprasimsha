@@ -66,6 +66,7 @@ Dasar: ref1 memakai kontras ekstrem antara display raksasa dan label sangat keci
 - **Placeholder:** kotak `line` dengan label `[FOTO: nama proyek]` di tengah, rasio sama.
 - **Tools:** daftar baris (nama `h1`, deskripsi, tautan di kanan) dipisah garis, bukan card; hover nama & tautan menjadi `signal`.
 - **Form (halaman tool):** garis 1px `stone`, sudut 2px, latar `ink`, teks `paper`; kontrol aktif `signal`. Kursor native.
+- **Lembar invoice (A4):** latar putih, teks `ink`, Archivo + Geist, garis tipis. Satu warna aksen pilihan pengguna (default `ink`) untuk judul dan dua garis tebal. Tanpa nama atau gaya situs Owen, karena dikirim ke klien pengguna.
 - **Garis:** semua daftar (proyek, layanan) dipisah border 1px `line`, seperti ref1.
 
 ---

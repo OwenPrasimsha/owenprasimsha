@@ -23,6 +23,7 @@
 
 1. Homepage (satu halaman, tanpa halaman detail proyek).
 2. ASCII Generator (/tools/ascii), tool gratis. Tool lain bisa menyusul di section Tools.
+3. Invoice Generator (/tools/invoice), tool gratis: isi form, simpan PDF lewat jendela print browser.
 
 urutan section mungkin mirip2 reference
 
