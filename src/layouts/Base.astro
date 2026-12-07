@@ -1,7 +1,8 @@
 ---
 import "../styles/global.css";
-interface Props { title: string; description: string; lang?: string }
-const { title, description, lang = "en" } = Astro.props;
+// splash: hanya homepage (butuh komponen Splash di halaman)
+interface Props { title: string; description: string; lang?: string; splash?: boolean }
+const { title, description, lang = "en", splash = false } = Astro.props;
 ---
 <html lang={lang}>
 <head>
@@ -11,14 +12,18 @@ const { title, description, lang = "en" } = Astro.props;
   <meta name="description" content={description} />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
-  <script is:inline>
-    // Splash sekali per sesi; dilewati bila reduced motion atau storage tak tersedia
+  {splash && <script is:inline>
+    // Splash sekali per sesi; dilewati bila membuka tautan ke section (#...), reduced motion, atau storage tak tersedia
     try {
-      if (!sessionStorage.getItem("splash-seen") && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      if (!location.hash && !sessionStorage.getItem("splash-seen") && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
         document.documentElement.classList.add("splash-active");
+        // Skrip splash gagal dimuat: jangan biarkan halaman tertutup
+        setTimeout(function () {
+          if (!("splashReady" in document.documentElement.dataset)) document.documentElement.classList.remove("splash-active");
+        }, 4000);
       }
     } catch (e) {}
-  </script>
+  </script>}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@100..900&display=swap" rel="stylesheet" />

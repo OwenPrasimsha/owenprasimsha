@@ -1,15 +1,18 @@
 ---
 // Tombol pill (design.md §5). primary = latar signal, secondary = outline.
-interface Props { href: string; variant?: "primary" | "secondary"; external?: boolean; class?: string }
-const { href, variant = "primary", external = false, class: cls = "" } = Astro.props;
+// Tanpa href = <button> (aksi di halaman, mis. salin); atribut lain diteruskan.
+interface Props { href?: string; variant?: "primary" | "secondary"; external?: boolean; class?: string; [key: string]: unknown }
+const { href, variant = "primary", external = false, class: cls = "", ...rest } = Astro.props;
 const styles = {
   primary: "bg-signal text-ink",
   secondary: "border border-paper text-paper hover:border-signal hover:text-signal",
 };
+const Tag = href === undefined ? "button" : "a";
 ---
-<a
-  href={href}
+<Tag
+  {...(href === undefined ? { type: "button" } : { href })}
+  {...rest}
   {...(external ? { target: "_blank", rel: "noopener" } : {})}
   data-magnetic
-  class:list={["label rounded-full px-6 h-10 inline-flex items-center gap-2", styles[variant], cls]}
-><slot /> <span aria-hidden="true">→</span></a>
+  class:list={["label rounded-full px-6 h-10 inline-flex items-center gap-2 disabled:opacity-50", styles[variant], cls]}
+><slot />{href !== undefined && <> <span aria-hidden="true">→</span></>}</Tag>

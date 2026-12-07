@@ -64,6 +64,8 @@ Dasar: ref1 memakai kontras ekstrem antara display raksasa dan label sangat keci
 - **Bayangan:** tidak ada. Kedalaman dibuat dengan garis 1px `line`. Dasar: ref1 datar sepenuhnya; brief menolak kesan "mewah".
 - **Foto/gambar portfolio:** screenshot karya asli apa adanya, rasio **4:5** di slider (ref1 "Up close") dan **4:3** di preview Selected Projects. Tanpa filter, tanpa mockup perangkat palsu, tanpa overlay gradient. Caption kecil di bawah: `(01) NAMA PROYEK · KATEGORI`.
 - **Placeholder:** kotak `line` dengan label `[FOTO: nama proyek]` di tengah, rasio sama.
+- **Tools:** daftar baris (nama `h1`, deskripsi, tautan di kanan) dipisah garis, bukan card; hover nama & tautan menjadi `signal`.
+- **Form (halaman tool):** garis 1px `stone`, sudut 2px, latar `ink`, teks `paper`; kontrol aktif `signal`. Kursor native.
 - **Garis:** semua daftar (proyek, layanan) dipisah border 1px `line`, seperti ref1.
 
 ---
@@ -113,6 +115,7 @@ Dasar: brief bagian Motion (ref mikewilcockdesign.com: "animasi interaktif saat 
 
 ### Yang diizinkan
 - **Hover:** card portfolio (garis tepi `line` → `signal`, lihat bagian 6), link navigasi, tombol (termasuk tombol kontak), gambar portfolio (zoom halus maks `scale(1.03)` di dalam bingkai).
+- **Splash ASCII** (sekali per sesi): nama "Owen / Prasimsha" disusun dari karakter ASCII `paper` di atas `ink` (canvas 2D, tanpa library, font monospace sistem hanya untuk karakter ASCII). Hover: karakter dalam radius 120px terdorong maks 26px dan menjadi `signal`. Scroll, klik, tap, atau tombol keyboard: karakter menyebar dari titik itu (900ms) dan hero muncul. Tidak menutup sendiri; petunjuk kecil di kanan bawah. Diam = tidak ada animasi. Dilewati saat reduced motion.
 - **Reveal hero:** sekali saat halaman dibuka. Wordmark/display dan teks hero muncul berurutan.
 - **Reveal saat scroll:** satu pola untuk seluruh situs: `opacity 0 → 1` + `translateY(16px → 0)`. Diputar sekali per elemen, tanpa variasi arah atau efek lain.
 - **Kursor custom** (hanya `pointer: fine`): titik 6px `paper` + lingkaran 36px bergaris `paper` yang mengikuti dengan sedikit tertinggal. Di atas link/tombol: lingkaran mengecil, garis `signal`. Di atas card proyek / foto slider: bulatan `signal` 88px, teks `ink` = label tautan proyek dari CMS.

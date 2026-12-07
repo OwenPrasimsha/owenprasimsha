@@ -1,0 +1,15 @@
+title: The Lonely Road
+cover: /src/assets/portfolio/the-lonely-road/cover.webp
+slide: /src/assets/portfolio/the-lonely-road/slide.webp
+category:
+  en: 3D Game
+  id: Game 3D
+year: '2026'
+description:
+  en: >-
+    A small 3D driving game in the browser, built with Three.js. The car drives
+    itself, you only steer, and there are no brakes.
+  id: >-
+    Game menyetir 3D sederhana di browser, dibuat dengan Three.js. Mobilnya
+    jalan sendiri, Anda hanya menyetir, dan tidak ada rem.
+link: https://the-lonely-road.vercel.app/

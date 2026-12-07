@@ -1,0 +1,15 @@
+title: Cendekia School
+cover: /src/assets/portfolio/cendekia-school/cover.webp
+slide: /src/assets/portfolio/cendekia-school/slide.webp
+category:
+  en: LMS
+  id: LMS
+year: '2026'
+description:
+  en: >-
+    An online learning website with courses, lessons, and quizzes, built on a
+    custom WordPress theme with Sensei LMS.
+  id: >-
+    Website pembelajaran online dengan kursus, materi, dan kuis, dibangun dengan
+    tema WordPress kustom dan Sensei LMS.
+link: https://stable-red-deer-72.hostingersite.com/
