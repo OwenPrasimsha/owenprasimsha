@@ -48,6 +48,9 @@ Foto: 3 file di src/assets/portfolio/.
 5. The Lonely Road / 3D Game (ID: Game 3D) / 2026
    - EN: A small 3D driving game in the browser, built with Three.js. The car drives itself, you only steer, and there are no brakes.
    - ID: Game menyetir 3D sederhana di browser, dibuat dengan Three.js. Mobilnya jalan sendiri, Anda hanya menyetir, dan tidak ada rem.
+6. Blok Sore / 3D Website (ID: Website 3D) / 2026
+   - EN: An architecture studio website built as a 3D city in the browser. You drive through the streets, and every house is a page.
+   - ID: Website studio arsitektur berbentuk kota 3D di browser. Anda menyetir menyusuri jalannya, dan setiap rumah adalah satu halaman.
 
 - Tautan tiap card: link eksternal. Label tautan EN: View project / ID: Lihat proyek
 - Label kursor saat hover card EN: Look / ID: Lihat

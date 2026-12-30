@@ -1,0 +1,15 @@
+title: Blok Sore
+cover: /src/assets/portfolio/blok-sore/cover.webp
+slide: /src/assets/portfolio/blok-sore/slide.webp
+category:
+  en: 3D Website
+  id: Website 3D
+year: '2026'
+description:
+  en: >-
+    An architecture studio website built as a 3D city in the browser. You drive
+    through the streets, and every house is a page.
+  id: >-
+    Website studio arsitektur berbentuk kota 3D di browser. Anda menyetir
+    menyusuri jalannya, dan setiap rumah adalah satu halaman.
+link: https://blok-kota-sore.owenprasimsha84.workers.dev/
